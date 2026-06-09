@@ -1,5 +1,7 @@
 # Standalone Plugin
 
+[![](https://jitpack.io/v/Taskeren/standalone.svg)](https://jitpack.io/#Taskeren/standalone)
+
 A Gradle plugin to add a `standalone` source set and it's configurations for projects that contains both library and
 CLI.
 
@@ -12,3 +14,28 @@ Finally, use `standaloneJar` to assemble the CLI program (requires shadow plugin
 which sources are included. (excluding dependencies)
 
 Check out [**test**](/test) as an example.
+
+## Use
+
+You need to add JitPack to the _settings.gradle(.kts)_.
+
+```kts
+pluginManagement {
+    repositories {
+        // ...
+        maven("https://jitpack.io")
+    }
+}
+```
+
+And add it the _build.gradle(.kts)_.
+
+[![](https://jitpack.io/v/Taskeren/standalone.svg)](https://jitpack.io/#Taskeren/standalone)
+
+```kts
+plugins {
+    // ...
+    id("com.github.taskeren.standalone") version "THE_VERSION"
+    // remember to also add shadow for standaloneJar task.
+}
+```
