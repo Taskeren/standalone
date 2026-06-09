@@ -27,3 +27,7 @@ gradlePlugin {
         }
     }
 }
+
+kotlin {
+    jvmToolchain(17)
+}
