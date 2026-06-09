@@ -39,3 +39,12 @@ plugins {
     // remember to also add shadow for standaloneJar task.
 }
 ```
+
+## JAR differences
+
+| Classifier                    | Description                                                 | Gradle Task         |
+|:------------------------------|:------------------------------------------------------------|:--------------------|
+| _No Classifier_               | Classes in _main_ source set **without** any dependencies   |                     |
+| `all` (require shadow)        | Classes in _main_ source set **with** dependencies          |                     |
+| `standalone-thin`             | Classes in _main_ and _standalone_ **without** dependencies | `standaloneJar`     |
+| `standalone` (require shadow) | Classes in _main_ and _standalone_ **with** dependencies    | `standaloneJarThin` |

@@ -23,10 +23,14 @@ class StandalonePlugin : Plugin<Project> {
             }
 
             val configurations = project.configurations
-            val implementationConfiguration by configurations.named("implementation")
-            val runtimeOnlyConfiguration by configurations.named("runtimeOnly")
-            configurations.named("standaloneImplementation") { extendsFrom(implementationConfiguration) }
-            configurations.named("standaloneRuntimeOnly") { extendsFrom(runtimeOnlyConfiguration) }
+            val implementationConfiguration by configurations.named(mainSourceSet.implementationConfigurationName)
+            val runtimeOnlyConfiguration by configurations.named(mainSourceSet.runtimeOnlyConfigurationName)
+            val standaloneImplementationConfiguration by configurations.named(standaloneSourceSet.implementationConfigurationName) {
+                extendsFrom(implementationConfiguration)
+            }
+            configurations.named(standaloneSourceSet.runtimeOnlyConfigurationName) {
+                extendsFrom(runtimeOnlyConfiguration)
+            }
 
             project.pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
                 val jvmProjectExtension = project.extensions.getByType<KotlinJvmProjectExtension>()
@@ -35,18 +39,19 @@ class StandalonePlugin : Plugin<Project> {
                 }
             }
 
-            project.tasks.register<Jar>("standaloneJarThin") {
-                group = "standalone"
-                archiveClassifier.set("standalone-thin")
+            val standaloneJarThin =
+                project.tasks.register<Jar>("standaloneJarThin") {
+                    group = "standalone"
+                    archiveClassifier.set("standalone-thin")
 
-                from(mainSourceSet.output)
-                from(standaloneSourceSet.output)
+                    from(mainSourceSet.output)
+                    from(standaloneSourceSet.output)
 
-                val mainClass = standaloneExtension.mainClass.orNull
-                mainClass?.let {
-                    manifest { attributes("Main-Class" to it) }
+                    val mainClass = standaloneExtension.mainClass.orNull
+                    mainClass?.let {
+                        manifest { attributes("Main-Class" to it) }
+                    }
                 }
-            }
 
             project.pluginManager.withPlugin("com.gradleup.shadow") {
                 project.tasks.register<ShadowJar>("standaloneJar") {
@@ -57,7 +62,7 @@ class StandalonePlugin : Plugin<Project> {
                     from(standaloneSourceSet.output)
 
                     mergeServiceFiles()
-                    this.configurations.set(listOf(configurations.getByName("standaloneRuntimeClasspath")))
+                    this.configurations.set(listOf(configurations.getByName(standaloneSourceSet.runtimeClasspathConfigurationName)))
 
                     val mainClass = standaloneExtension.mainClass.orNull
                     mainClass?.let {
@@ -65,6 +70,14 @@ class StandalonePlugin : Plugin<Project> {
                     }
                 }
             }
+
+            val standaloneApiElements =
+                configurations.register("standaloneApiElements") {
+                    isCanBeConsumed = true
+                    isCanBeResolved = false
+                    extendsFrom(standaloneImplementationConfiguration)
+                }
+            project.artifacts.add(standaloneApiElements.name, standaloneJarThin)
         }
     }
 }
